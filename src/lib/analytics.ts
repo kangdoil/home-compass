@@ -22,6 +22,7 @@ interface EventProperties {
   onboarding_completed: { priorities: PriorityKey[] };
   property_searched: { query: string };
   property_added_to_compare: { propertyId: string; propertyName: string };
+  property_removed_from_compare: { propertyId: string; propertyName: string };
   compare_limit_reached: undefined;
   compare_cta_clicked: { compareCount: number };
   compare_list_viewed: undefined;

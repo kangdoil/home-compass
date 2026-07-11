@@ -314,6 +314,7 @@ API: 국토교통부 아파트 매매 실거래가 API (data.go.kr)
 | `onboarding_completed` | 온보딩 완료 (property: priorities 배열, 1~4개) |
 | `property_searched` | 검색 실행 |
 | `property_added_to_compare` | 담기 버튼 클릭 성공 |
+| `property_removed_from_compare` | 홈 화면에서 담긴 매물 담기 취소 |
 | `compare_limit_reached` | 4개 초과 시도 |
 | `compare_cta_clicked` | "비교하기" CTA 클릭 |
 | `compare_list_viewed` | 비교 화면 진입 |
