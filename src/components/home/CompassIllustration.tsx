@@ -76,19 +76,30 @@ export function CompassIllustration({ filledCount, className }: CompassIllustrat
         <img src={needleImg.src} alt="" className="block h-full w-full" />
       </div>
 
-      {/* 슬롯 점 4개 — 담긴 매물 수만큼 selected 스타일 */}
-      {SLOT_DOTS.map((pos, i) => (
-        <div
-          key={i}
-          className={cn(
-            'absolute h-8 w-8 rounded-full border-4 border-neutral-50',
-            i < filledCount
-              ? 'bg-primary-500 shadow-[0_0_11px_rgba(37,99,235,0.35)]'
-              : 'bg-neutral-300'
-          )}
-          style={{ left: pos.left, top: pos.top }}
-        />
-      ))}
+      {/* 슬롯 점 4개 — 담긴 매물 수만큼 selected 스타일, 채워진 점은 은은하게 반짝이는 글로우 추가 */}
+      {SLOT_DOTS.map((pos, i) => {
+        const isFilled = i < filledCount;
+        return (
+          <div key={i} className="absolute h-8 w-8" style={{ left: pos.left, top: pos.top }}>
+            {isFilled && (
+              <span
+                aria-hidden
+                className="animate-glow-pulse absolute -inset-2 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(37,99,235,0.35) 0%, rgba(37,99,235,0) 72%)',
+                }}
+              />
+            )}
+            <div
+              className={cn(
+                'relative h-8 w-8 rounded-full border-4 border-neutral-50',
+                isFilled ? 'bg-primary-500 shadow-[0_0_11px_rgba(37,99,235,0.35)]' : 'bg-neutral-300'
+              )}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }

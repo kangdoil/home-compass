@@ -30,6 +30,18 @@
   --color-neutral-800: #303a55;
   --color-neutral-900: #1d2335;
   --color-neutral-950: #121621;
+
+  --animate-glow-pulse: glow-pulse 2s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 @theme inline {
