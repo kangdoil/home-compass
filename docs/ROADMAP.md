@@ -75,7 +75,7 @@
 | 26 | Mixpanel 초기화 + `trackEvent` 유틸 + 전체 이벤트 연결 | 분석 | ✅ |
 | 27 | 에러 바운더리 + 로딩/에러 상태 UI 전체 점검 | 프론트 | ✅ |
 | 28 | Lighthouse 점수 확인 (Performance 80+, Accessibility 90+) | QA | ✅ |
-| 29 | Vercel 환경변수 프로덕션 설정 + 최종 배포 | 인프라 | ⬜ |
+| 29 | Vercel 환경변수 프로덕션 설정 + 최종 배포 | 인프라 | ✅ |
 
 ---
 

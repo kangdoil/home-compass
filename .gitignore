@@ -29,3 +29,5 @@ next-env.d.ts
 # Supabase CLI 로컬 상태 (supabase link 시 생성)
 supabase/.temp
 
+.vercel
+.env*
