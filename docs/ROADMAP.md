@@ -10,10 +10,11 @@
 
 ## 핵심 전제
 
-- **MVP 정의**: 4개 화면 전체 플로우 작동 → 가능성 검증 → Supabase 연동
+- **MVP 정의**: 4개 화면 전체 플로우 작동 → 가능성 검증 → Supabase 연동 (Phase 1~3, 10일)
 - **전략**: UI/기능 구현 완료 후 Supabase 연동 (가능성 검증 블로킹 제거 최우선)
 - **데이터**: Phase 1~2는 로컬 목데이터(JSON)로 완전히 구동, DB 없이 동작
 - **배포**: Vercel (GitHub 연동 자동 배포)
+- **MVP 이후**: 우선순위 조건이 9개 세부 조건으로 확장되면서 필요해진 외부 API 연동(Phase 4)과 "자주 가는 곳" 거리 계산 기능(Phase 5)은 MVP 검증 이후 별도 일정으로 진행
 
 ---
 
@@ -27,7 +28,7 @@
 | 2 | Tailwind + shadcn/ui 설치 및 기본 테마 설정 | UI | ✅ |
 | 3 | React Router v6 라우팅 설정 (`/`, `/home`, `/compare`, `/mypage`) | 프론트 | ✅ |
 | 4 | Zustand 스토어 초기 구조 (`useUserStore`, `useCompareStore`) | 상태관리 | ✅ |
-| 5 | 온보딩 화면 구현 (4개 조건 드롭다운, 순위 중복 방지 로직) | 프론트 | ✅ |
+| 5 | 온보딩 화면 구현 (3개 대카테고리·9개 세부 조건 탭 선택, 드래그 순위 변경) | 프론트 | ✅ |
 | 6 | 우선순위 localStorage 저장 (새로고침 후에도 유지) | 프론트 | ✅ |
 | 7 | Vercel 프로젝트 연결 + 첫 배포 | 인프라 | ⬜ |
 
@@ -77,6 +78,38 @@
 
 ---
 
+## Phase 4 — 우선순위 조건 API 확장 (MVP 이후, 일정 미정)
+
+**배경**: 온보딩 우선순위 조건이 4개(가격/컨디션/크기/위치)에서 3개 대카테고리·9개 세부 조건으로 확장되면서, 실데이터를 채우기 위한 외부 API 연동 범위도 함께 늘어났다. 가격/연식/평수 3개는 Phase 3의 국토교통부 실거래가 API(#24) 하나로 커버되므로 별도 작업이 필요 없고, 아래 6개 조건만 신규 연동이 필요하다. 조건별 API 매핑 근거는 [PRD.md](./PRD.md)의 "우선순위 조건별 데이터 연동 API" 참고.
+
+**목표**: `CompareTable`에 "준비중"으로 표시 중인 6개 조건에 실제 API 값 채우기
+
+| # | 작업 | 레이어 | 상태 |
+|---|------|--------|:---:|
+| 30 | 대중교통 API 연동 (교통 접근성) | 백엔드 | ⬜ |
+| 31 | 지도 API(카카오/네이버) 연동 — 좌표 변환·거리 계산 공용 유틸 | 백엔드 | ⬜ |
+| 32 | 카카오맵/네이버맵 길찾기 API 연동 (출퇴근 거리) | 백엔드 | ⬜ |
+| 33 | 상권정보 API 연동 (생활 인프라) | 백엔드 | ⬜ |
+| 34 | 공원 위치 공공데이터 연동 (주변 자연환경) | 백엔드 | ⬜ |
+| 35 | 학교알리미 API 연동 (학군) | 백엔드 | ⬜ |
+| 36 | 건축물대장 API 연동 (주차) | 백엔드 | ⬜ |
+| 37 | `CompareTable`의 "준비중" placeholder를 실제 API 값으로 교체 | 통합 | ⬜ |
+
+---
+
+## Phase 5 — 자주 가는 곳 거리 계산 (Post-MVP 확장 기능)
+
+**목표**: 사용자가 자주 가는 곳(예: 회사)을 입력하면 매물별 거리·소요시간을 계산해 비교 정보에 반영. Phase 4의 지도 API 유틸(#31)에 의존.
+
+| # | 작업 | 레이어 | 상태 |
+|---|------|--------|:---:|
+| 38 | 마이페이지에 "자주 가는 곳" 주소 입력 UI 추가 | 프론트 | ⬜ |
+| 39 | 입력 주소 → 좌표 변환 (지오코딩) | 백엔드 | ⬜ |
+| 40 | 매물 좌표 ↔ 자주 가는 곳 좌표 간 거리/소요시간 계산 | 백엔드 | ⬜ |
+| 41 | 비교함에 "OO까지 거리/시간" 항목 노출 | 프론트 | ⬜ |
+
+---
+
 ## 디렉토리 구조
 
 ```
@@ -92,7 +125,7 @@ src/
 │
 ├── components/
 │   ├── onboarding/
-│   │   ├── PrioritySelector.tsx     # 4개 드롭다운 + 중복방지 로직
+│   │   ├── PrioritySelectionBoard.tsx  # 카테고리 탭 선택 + 드래그 순위 변경 (마이페이지와 공유)
 │   │   └── OnboardingForm.tsx
 │   ├── home/
 │   │   ├── SearchInput.tsx          # debounce 포함
@@ -144,10 +177,14 @@ src/
 ```sql
 create table profiles (
   id          uuid primary key references auth.users(id) on delete cascade,
-  priority_1  text not null check (priority_1 in ('price','condition','size','location')),
-  priority_2  text not null check (priority_2 in ('price','condition','size','location')),
-  priority_3  text not null check (priority_3 in ('price','condition','size','location')),
-  priority_4  text not null check (priority_4 in ('price','condition','size','location')),
+  -- 순서 = 우선순위(1~4순위), 1~4개까지 허용
+  priorities  text[] not null check (
+    array_length(priorities, 1) between 1 and 4
+    and priorities <@ array[
+      'commute','transit','infra','nature','school',
+      'price','age','size','parking'
+    ]::text[]
+  ),
   created_at  timestamptz default now(),
   updated_at  timestamptz default now()
 );
@@ -158,7 +195,7 @@ create policy "owner access" on profiles
   with check (auth.uid() = id);
 ```
 
-> priority를 JSONB 대신 컬럼 4개로 분리 → 순위별 쿼리 단순화, CHECK 제약으로 잘못된 값 방지
+> 조건이 4개(가격/컨디션/크기/위치)에서 9개 세부 조건·가변 개수(1~4개)로 바뀌면서 고정 컬럼 4개 대신 `text[]` 배열 + CHECK 제약으로 순서와 유효값을 함께 보장
 
 ### `properties` — 아파트 매물
 
@@ -251,7 +288,7 @@ API: 국토교통부 아파트 매매 실거래가 API (data.go.kr)
 | 이벤트 | 발생 시점 |
 |--------|---------|
 | `app_opened` | 앱 첫 진입 |
-| `onboarding_completed` | 온보딩 완료 (property: priority_1~4) |
+| `onboarding_completed` | 온보딩 완료 (property: priorities 배열, 1~4개) |
 | `property_searched` | 검색 실행 |
 | `property_added_to_compare` | 담기 버튼 클릭 성공 |
 | `compare_limit_reached` | 3개 초과 시도 |
@@ -281,14 +318,17 @@ interface CompareStore {
 
 ### `CompareTable.tsx` 핵심 로직
 
-- 행 순서 = `useUserStore`의 priority_1~4 순서로 동적 정렬
+- 행 순서 = `useUserStore`의 `priority.priorities` 배열 순서(1~4개)로 동적 정렬
 - 1순위 행 시각적 강조 (배경색 또는 폰트)
+- 실데이터가 없는 조건(교통/출퇴근거리/인프라/주변자연환경/학군/주차)은 Phase 4 연동 전까지 "준비중" 표시
 - 마운트 시 `compare_list_viewed` 1회 트래킹
 
-### `PrioritySelector.tsx` 핵심 로직
+### `PrioritySelectionBoard.tsx` 핵심 로직
 
-- 이미 선택된 값은 다른 드롭다운에서 비활성화
-- 4개 모두 선택 시에만 "완료" 버튼 활성화
+- 3개 대카테고리 아래 9개 세부 조건을 탭으로 토글 선택, 선택 순서 = 우선순위
+- 최대 4개 제한 (초과 선택 시 토스트 안내), 1개 이상이면 완료/저장 가능
+- 선택된 항목은 상단에 순위 배지로 노출, 드래그(`@dnd-kit`)로 순서 변경 가능
+- 온보딩(`OnboardingForm`)과 마이페이지(`PriorityEditForm`)가 동일 컴포넌트 공유
 
 ---
 
@@ -353,4 +393,6 @@ interface CompareStore {
 Day 1~2   Phase 1   프로젝트 세팅 + 온보딩 (목데이터 + localStorage)
 Day 3~7   Phase 2   홈 검색 + 비교함 + 비교 화면 + 마이페이지 (전체 플로우 검증)
 Day 8~10  Phase 3   Supabase 연동 + Mixpanel 트래킹 + 반응형 점검 + 최종 배포
+미정      Phase 4   우선순위 조건 API 확장 (교통/출퇴근거리/인프라/자연환경/학군/주차) — MVP 출시 이후
+미정      Phase 5   자주 가는 곳 거리 계산 — MVP 출시 이후, Phase 4에 의존
 ```
