@@ -8,7 +8,7 @@ export function MyPage() {
   const router = useRouter();
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-lg flex-col">
+    <div className="flex min-h-svh flex-col">
       <PageHeader onBack={() => router.back()}>
         <h1 className="text-lg font-bold">마이페이지</h1>
       </PageHeader>

@@ -13,7 +13,7 @@ interface PropertyCardProps {
 
 export function PropertyCard({ property, isAdded, isDisabled, onAdd }: PropertyCardProps) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
+    <div className="flex items-center gap-3 rounded-[24px] border border-border bg-card p-4">
       {/* 좌측 정보 */}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-1.5">
@@ -37,7 +37,7 @@ export function PropertyCard({ property, isAdded, isDisabled, onAdd }: PropertyC
       <Button
         size="sm"
         variant={isAdded ? 'secondary' : 'default'}
-        disabled={isAdded || isDisabled}
+        disabled={!isAdded && isDisabled}
         onClick={() => onAdd(property)}
         className="h-9 shrink-0 gap-1 px-3 text-xs"
       >

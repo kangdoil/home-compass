@@ -26,7 +26,7 @@ export function HomePage() {
   const debouncedQuery = useDebounce(query, 300);
   const { results, isLoading, isError } = useProperties(debouncedQuery);
 
-  const { addItem, isAdded, items } = useCompareStore();
+  const { addItem, removeItem, isAdded, items } = useCompareStore();
   const compareCount = items.length;
 
   // 쿼리 파라미터는 한 번만 소비하고 URL에서 제거 (뒤로가기/재방문 시 재트리거 방지)
@@ -44,7 +44,19 @@ export function HomePage() {
     }
   }, [debouncedQuery]);
 
-  const handleAdd = (property: Property) => {
+  const handleToggle = (property: Property) => {
+    if (isAdded(property.id)) {
+      removeItem(property.id);
+      trackEvent('property_removed_from_compare', {
+        propertyId: property.id,
+        propertyName: property.name,
+      });
+      toast.success(`${property.name} 담기 취소`, {
+        description: `비교함 ${compareCount - 1}/${MAX_COMPARE_COUNT}`,
+      });
+      return;
+    }
+
     if (compareCount >= MAX_COMPARE_COUNT) {
       trackEvent('compare_limit_reached');
       toast.error('비교함이 가득 찼어요', {
@@ -77,7 +89,7 @@ export function HomePage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-lg flex-col">
+    <div className="flex min-h-svh flex-col">
       {/* 검색 헤더 */}
       <PageHeader onBack={closeSearch}>
         <SearchInput value={query} onChange={setQuery} autoFocus />
@@ -105,7 +117,7 @@ export function HomePage() {
                 property={property}
                 isAdded={isAdded(property.id)}
                 isDisabled={compareCount >= MAX_COMPARE_COUNT && !isAdded(property.id)}
-                onAdd={handleAdd}
+                onAdd={handleToggle}
               />
             ))}
           </div>
