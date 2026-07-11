@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import ringImg from '@/assets/ring.svg';
 import needleImg from '@/assets/needle.svg';
@@ -16,18 +18,19 @@ const PIVOT_Y_RATIO = 0.4455;
 const NEEDLE_LEFT = RING_CENTER - NEEDLE_WIDTH * PIVOT_X_RATIO;
 const NEEDLE_TOP = RING_CENTER - NEEDLE_HEIGHT * PIVOT_Y_RATIO;
 
-/* 비교함 슬롯 3개에 대응하는 점 위치 (Figma node 16:465 좌표 기준) */
+/* 비교함 슬롯 4개에 대응하는 점 위치 — 링 중심(157,157) 기준 반지름 128px, 상/우/하/좌 대칭 배치 */
 const SLOT_DOTS = [
-  { left: 92, top: 23 }, // 1번 슬롯 — 상단
-  { left: 264, top: 178 }, // 2번 슬롯 — 우측
-  { left: 92, top: 259 }, // 3번 슬롯 — 좌하단
+  { left: 141, top: 13 }, // 1번 슬롯 — 상단
+  { left: 269, top: 141 }, // 2번 슬롯 — 우측
+  { left: 141, top: 269 }, // 3번 슬롯 — 하단
+  { left: 13, top: 141 }, // 4번 슬롯 — 좌측
 ];
 
 const SPIN_TURNS = 5;
 const SPIN_DURATION_MS = 4500;
 
 interface CompassIllustrationProps {
-  /** 비교함에 담긴 매물 수 (0~3) — 담긴 만큼 점이 selected 상태로 표시됨 */
+  /** 비교함에 담긴 매물 수 (0~4) — 담긴 만큼 점이 selected 상태로 표시됨 */
   filledCount: number;
   className?: string;
 }
@@ -53,7 +56,7 @@ export function CompassIllustration({ filledCount, className }: CompassIllustrat
     <div className={cn('relative', className)} style={{ width: RING_SIZE, height: RING_SIZE }}>
       {/* 링 */}
       <div className="absolute" style={{ inset: '-11.94%' }}>
-        <img src={ringImg} alt="" className="block h-full w-full" />
+        <img src={ringImg.src} alt="" className="block h-full w-full" />
       </div>
 
       {/* 바늘 — 정중앙 회전축 기준, 첫 진입 시 5바퀴 돌다가 랜덤 방향에서 서서히 정지 */}
@@ -70,10 +73,10 @@ export function CompassIllustration({ filledCount, className }: CompassIllustrat
           willChange: 'transform',
         }}
       >
-        <img src={needleImg} alt="" className="block h-full w-full" />
+        <img src={needleImg.src} alt="" className="block h-full w-full" />
       </div>
 
-      {/* 슬롯 점 3개 — 담긴 매물 수만큼 selected 스타일 */}
+      {/* 슬롯 점 4개 — 담긴 매물 수만큼 selected 스타일 */}
       {SLOT_DOTS.map((pos, i) => (
         <div
           key={i}

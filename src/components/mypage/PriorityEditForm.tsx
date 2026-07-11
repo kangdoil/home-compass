@@ -1,22 +1,38 @@
+'use client';
+
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { PrioritySelectionBoard } from '@/components/onboarding/PrioritySelectionBoard';
 import { useUserStore } from '@/stores/useUserStore';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { trackEvent } from '@/lib/analytics';
 import type { PriorityKey } from '@/types/user';
 
 export function PriorityEditForm() {
+  const userId = useAuthStore((s) => s.userId);
   const { priority, setPriority } = useUserStore();
   const [selected, setSelected] = useState<PriorityKey[]>(priority?.priorities ?? []);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (priority) setSelected(priority.priorities);
   }, [priority]);
 
-  const handleSave = () => {
-    if (selected.length === 0) return;
-    setPriority({ priorities: selected });
-    toast.success('조건 우선순위가 저장됐어요');
+  const handleSave = async () => {
+    if (selected.length === 0 || !userId) return;
+
+    setSaving(true);
+    try {
+      await setPriority(userId, { priorities: selected });
+      trackEvent('priority_updated', { priorities: selected });
+      toast.success('조건 우선순위가 저장됐어요');
+    } catch (error) {
+      console.error('우선순위 저장 실패:', error);
+      toast.error('저장에 실패했어요. 다시 시도해주세요');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -24,7 +40,7 @@ export function PriorityEditForm() {
       <PrioritySelectionBoard selected={selected} onChange={setSelected} />
       <Button
         className="h-12 w-full rounded-full text-base font-semibold"
-        disabled={selected.length === 0}
+        disabled={selected.length === 0 || !userId || saving}
         onClick={handleSave}
       >
         저장

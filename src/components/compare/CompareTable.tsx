@@ -1,3 +1,5 @@
+'use client';
+
 import { PropertyThumbTile } from './PropertyThumbTile';
 import { AddSlotTile } from './AddSlotTile';
 import { useUserStore } from '@/stores/useUserStore';

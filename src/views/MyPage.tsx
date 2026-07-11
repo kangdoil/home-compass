@@ -1,13 +1,15 @@
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { PriorityEditForm } from '@/components/mypage/PriorityEditForm';
 import { PageHeader } from '@/components/shared/PageHeader';
 
 export function MyPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
     <div className="mx-auto flex min-h-svh max-w-lg flex-col">
-      <PageHeader onBack={() => navigate(-1)}>
+      <PageHeader onBack={() => router.back()}>
         <h1 className="text-lg font-bold">마이페이지</h1>
       </PageHeader>
 

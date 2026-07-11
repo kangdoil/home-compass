@@ -51,7 +51,7 @@ export const PRIORITY_LABELS: Record<PriorityKey, string> = {
 /** 우선순위로 선택 가능한 최대 조건 개수 */
 export const MAX_PRIORITY_COUNT = 4;
 
-export const MAX_COMPARE_COUNT = 3;
+export const MAX_COMPARE_COUNT = 4;
 
-/** 홈 진입과 동시에 전체화면 검색을 열기 위한 router state — navigate('/home', { state: OPEN_SEARCH_NAV_STATE }) */
-export const OPEN_SEARCH_NAV_STATE = { autoOpenSearch: true } as const;
+/** 홈 진입과 동시에 전체화면 검색을 열기 위한 경로 — router.push(HOME_WITH_SEARCH_PATH) */
+export const HOME_WITH_SEARCH_PATH = '/home?openSearch=1';

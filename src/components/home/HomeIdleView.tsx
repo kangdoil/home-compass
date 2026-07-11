@@ -1,4 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { Search, ChevronRight } from 'lucide-react';
 import { CompassIllustration } from './CompassIllustration';
 
@@ -8,10 +10,10 @@ interface HomeIdleViewProps {
 }
 
 export function HomeIdleView({ onOpenSearch, compareCount }: HomeIdleViewProps) {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-lg flex-col items-center bg-background px-4 pt-12">
+    <main className="mx-auto flex min-h-svh max-w-lg flex-col items-center bg-background px-4 pt-12">
       {/* 검색 트리거 */}
       <button
         type="button"
@@ -46,7 +48,7 @@ export function HomeIdleView({ onOpenSearch, compareCount }: HomeIdleViewProps) 
           ) : (
             <button
               type="button"
-              onClick={() => navigate('/compare')}
+              onClick={() => router.push('/compare')}
               className="flex w-full flex-col items-center gap-2 rounded-3xl border border-primary-800 bg-primary-900 px-4 py-[18px] text-white"
             >
               <span className="text-lg font-semibold">비교함에 {compareCount}개 매물이 담겨있어요</span>
@@ -58,6 +60,6 @@ export function HomeIdleView({ onOpenSearch, compareCount }: HomeIdleViewProps) 
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

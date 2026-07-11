@@ -1,25 +1,53 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import type { UserPriority } from '@/types/user';
+import { supabase } from '@/lib/supabase';
+import type { PriorityKey, UserPriority } from '@/types/user';
 
 interface UserStore {
   priority: UserPriority | null;
-  setPriority: (p: UserPriority) => void;
+  /** Supabase profiles 조회를 (한 번이라도) 시도했는지 여부. AuthProvider가 세션 확보 후 채움 */
+  loaded: boolean;
+  /** loadPriority 실패 시 메시지. AuthProvider가 이 값을 보고 토스트로 알림 */
+  error: string | null;
+  loadPriority: (userId: string) => Promise<void>;
+  setPriority: (userId: string, p: UserPriority) => Promise<void>;
   hasPriority: () => boolean;
 }
 
-export const useUserStore = create<UserStore>()(
-  persist(
-    (set, get) => ({
-      priority: null,
-      setPriority: (p) => set({ priority: p }),
-      hasPriority: () => (get().priority?.priorities.length ?? 0) > 0,
-    }),
-    {
-      name: 'user-priority',
-      version: 1,
-      // v0(priority_1~4 고정 필드) → v1(priorities 배열)로 구조가 바뀌어 호환되지 않으므로 초기화
-      migrate: () => ({ priority: null }),
+export const useUserStore = create<UserStore>((set, get) => ({
+  priority: null,
+  loaded: false,
+  error: null,
+
+  loadPriority: async (userId) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('priorities')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      set({
+        priority: data ? { priorities: data.priorities as PriorityKey[] } : null,
+        loaded: true,
+        error: null,
+      });
+    } catch (error) {
+      console.error('프로필 로드 실패:', error);
+      set({ loaded: true, error: '저장된 우선순위를 불러오지 못했어요' });
     }
-  )
-);
+  },
+
+  setPriority: async (userId, p) => {
+    const { error } = await supabase
+      .from('profiles')
+      .upsert({ id: userId, priorities: p.priorities, updated_at: new Date().toISOString() });
+
+    if (error) throw error;
+
+    set({ priority: p });
+  },
+
+  hasPriority: () => (get().priority?.priorities.length ?? 0) > 0,
+}));

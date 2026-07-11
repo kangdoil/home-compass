@@ -1,12 +1,20 @@
+'use client';
+
+import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { CompareTable } from '@/components/compare/CompareTable';
 import { CompareSinglePreview } from '@/components/compare/CompareSinglePreview';
 import { EmptySlotNudge } from '@/components/compare/EmptySlotNudge';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { useCompareStore } from '@/stores/useCompareStore';
+import { trackEvent } from '@/lib/analytics';
 
 export function ComparePage() {
   const { items, removeItem } = useCompareStore();
+
+  useEffect(() => {
+    trackEvent('compare_list_viewed');
+  }, []);
 
   const handleEliminate = (id: string) => {
     const target = items.find((item) => item.id === id);

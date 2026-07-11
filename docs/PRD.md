@@ -28,7 +28,7 @@
 
 진입 → 온보딩에서 원하는 조건 우선 순위 설정 
 홈에서 아파트 이름 검색 (API 호출)
-검색 결과에서 매물 비교함에 담기 (최대 3개)
+검색 결과에서 매물 비교함에 담기 (최대 4개)
 비교함 진입 → 조건 우선순위 기준으로 정리된 매물 정보 비교 
 비교 후 소거 → 필요시 재검색하여 새 매물 탐색 (반복)
 
@@ -49,14 +49,14 @@
   - 매물 스펙: 가격, 연식, 평수, 주차
 - 선택 순서가 곧 우선순위(1~4순위). 상단에 선택된 조건이 순위 배지와 함께 노출되며, 드래그로 순서 변경·재탭으로 취소 가능
 - 4개를 다 채우지 않아도(1개 이상이면) 완료 가능
-- 이벤트: `onboarding_completed` (properties 배열), `app_opend`
+- 이벤트: `onboarding_completed` (properties 배열), `app_opened`
 
 #### ② 홈 – 아파트 검색
 
 - 아파트 이름 입력 → API 호출로 매물 정보 조회
 - 검색 결과 카드에 "담기" 버튼
-- 실시간 비교함 카운트 + "비교하기" CTA 노출 (예: "비교함 2/3 [비교하기 →]")
-- 3개 도달 시 담기 비활성화 / 안내 메시지
+- 실시간 비교함 카운트 + "비교하기" CTA 노출 (예: "비교함 2/4 [비교하기 →]")
+- 4개 도달 시 담기 비활성화 / 안내 메시지
 - 이벤트: `property_searched`, `property_added_to_compare`, `compare_limit_reached`, `compare_cta_clicked`
 
 #### ③ 비교함 (통합 화면)
@@ -114,7 +114,7 @@
 
 | 영역 | 스택 |
 | --- | --- |
-| 프론트 | React + TypeScript + Vite |
+| 프론트 | React + TypeScript + Next.js (App Router) |
 | 상태관리 | Zustand |
 | UI | Tailwind + shadcn |
 | 백엔드 | Supabase |

@@ -114,7 +114,7 @@
 | --- | --- |
 | `PropertyThumbTile` | 비교함에 담긴 매물의 정사각 썸네일 카드(104px 고정폭) + 우상단 소거 버튼 |
 | `AddSlotTile` | 빈 슬롯 "+" 카드 — 클릭 시 전체화면 검색으로 바로 이동 |
-| `CompareTable` | 매물 2~3개 비교 테이블. 구조와 스크롤 동작은 §6 참고 |
+| `CompareTable` | 매물 2~4개 비교 테이블. 구조와 스크롤 동작은 §6 참고 |
 | `CompareSinglePreview` | 매물이 1개만 담겼을 때 — 담긴 매물 정보 카드 + 추가 유도 슬롯 |
 | `EmptySlotNudge` | 비교함이 비어있을 때 (`EmptyState` 기반) |
 | `EliminateAlert` | 소거 확인 `AlertDialog` 래퍼. `triggerClassName`으로 트리거 버튼 스타일 오버라이드 가능 (썸네일 위 오버레이 등) |
@@ -141,18 +141,18 @@
 
 - **idle** (`HomeIdleView`): 검색 트리거 필 + `CompassIllustration` + 하단 CTA 카드. 별도 라우트가 아니라 같은 `/home`에서의 상태 전환
 - **검색 모드**: `PageHeader`(뒤로가기 포함) + `SearchInput`(자동 포커스) + 결과 리스트, 하단에 `CompareBar`
-- 비교함 화면의 "매물 검색하기" 류 버튼들은 `navigate('/home', { state: OPEN_SEARCH_NAV_STATE })`(`lib/constants.ts`)로 idle을 건너뛰고 검색 모드로 바로 진입한다
+- 비교함 화면의 "매물 검색하기" 류 버튼들은 `router.push(HOME_WITH_SEARCH_PATH)`(`lib/constants.ts`)로 idle을 건너뛰고 검색 모드로 바로 진입한다
 
 ### 나침반 (`CompassIllustration`)
 
-- 구성: 링(`ring.svg`, neutral-50 도넛) + 바늘(`needle.svg`, 하단 블루 그라디언트·상단 그레이·중앙 피벗) + 슬롯 점 3개
-- 슬롯 점은 비교함에 담긴 매물 수만큼 순서대로(상단→우측→좌하단) `selected` 스타일(`bg-primary-500` + 은은한 글로우)로 바뀌고, 나머지는 `bg-neutral-300`
+- 구성: 링(`ring.svg`, neutral-50 도넛) + 바늘(`needle.svg`, 하단 블루 그라디언트·상단 그레이·중앙 피벗) + 슬롯 점 4개
+- 슬롯 점은 비교함에 담긴 매물 수만큼 순서대로(상단→우측→하단→좌측) `selected` 스타일(`bg-primary-500` + 은은한 글로우)로 바뀌고, 나머지는 `bg-neutral-300`
 - 바늘 회전축은 `needle.svg` 아트워크 안의 피벗 원 위치(가로 50%, 세로 44.55%)를 역산해 링 정중앙에 맞춰져 있음
 - 컴포넌트가 마운트될 때마다 0°→(5바퀴 + 랜덤 각도)까지 4.5초간 감속 회전 애니메이션 실행
 
 ### 비교함 테이블 (`CompareTable`)
 
-- 매물 카드/값 컬럼 폭은 **항상 104px 고정** — 2개든 3개든 동일한 값을 써서, 매물이 3개일 때만 2개+일부(peek)가 보이고 가로 스크롤이 필요해지도록 설계
+- 매물 카드/값 컬럼 폭은 **항상 104px 고정** — 2개든 4개든 동일한 값을 써서, 매물이 4개일 때 2개+일부(peek)가 보이고 가로 스크롤이 필요해지도록 설계
 - **라벨 열(가격/컨디션/크기/위치, 우선순위 번호 배지 포함)은 스크롤 영역 밖에 완전히 분리된 열로 배치**한다 — `position: sticky`로 값 위에 얹는 방식은 화면이 좁아 스크롤 가능 거리가 라벨 폭보다 작아지면 값 텍스트와 겹치는 문제가 있어 폐기함
 - 조건 영역은 박스(테두리/배경)로 감싸지 않고 각 행 사이 얇은 `border-b` 구분선만 사용
 - 우선순위 1위 행만 채워진 배지(`bg-primary-500`) + 굵은 텍스트로 강조, 나머지는 `neutral-200` 배지 + `primary-600` 텍스트

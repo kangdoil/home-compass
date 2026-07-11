@@ -15,6 +15,7 @@
 - **데이터**: Phase 1~2는 로컬 목데이터(JSON)로 완전히 구동, DB 없이 동작
 - **배포**: Vercel (GitHub 연동 자동 배포)
 - **MVP 이후**: 우선순위 조건이 9개 세부 조건으로 확장되면서 필요해진 외부 API 연동(Phase 4)과 "자주 가는 곳" 거리 계산 기능(Phase 5)은 MVP 검증 이후 별도 일정으로 진행
+- **프레임워크**: Phase 1은 Vite + React로 시작했으나, 이후 Next.js(App Router)로 전체 마이그레이션 완료 — 현재 기준 스택은 Next.js. 라우팅은 `src/app/`, 화면 로직은 `src/views/`(구 `src/pages/`, Next Pages Router와 이름 충돌 방지 위해 리네임)
 
 ---
 
@@ -46,7 +47,7 @@
 | 9 | 홈 화면 레이아웃 + 검색 인풋 컴포넌트 (debounce 300ms) | 프론트 | ✅ |
 | 10 | 목데이터 기반 아파트명 검색 필터 (`useProperties` 훅) | 프론트 | ✅ |
 | 11 | `PropertyCard` 컴포넌트 (매물명, 가격, 크기, 위치, 컨디션 표시) | 프론트 | ✅ |
-| 12 | 비교함 담기 로직 (최대 3개 제한, `useCompareStore`) | 상태관리 | ✅ |
+| 12 | 비교함 담기 로직 (최대 4개 제한, `useCompareStore`) | 상태관리 | ✅ |
 | 13 | 하단 고정 `CompareBar` (담긴 개수 + "비교하기" CTA) | 프론트 | ✅ |
 | 14 | 비교 화면 레이아웃 — 우선순위 순서로 행, 매물별 열 | 프론트 | ✅ |
 | 15 | 소거 버튼 + `AlertDialog` (shadcn) 확인/취소 로직 | 프론트 | ✅ |
@@ -64,16 +65,16 @@
 
 | # | 작업 | 레이어 | 상태 |
 |---|------|--------|:---:|
-| 19 | Supabase 프로젝트 생성, `.env` 연결, 클라이언트 초기화 | 백엔드 | ⬜ |
-| 20 | Supabase 테이블 생성 (`profiles`, `user_comparisons`) + RLS 설정 | 백엔드 | ⬜ |
-| 21 | Supabase Anonymous Auth 연동 + 세션 유지 | 백엔드 | ⬜ |
-| 22 | `useUserStore` → localStorage에서 Supabase `profiles`로 교체 | 통합 | ⬜ |
-| 23 | 공공데이터포털 API 키 발급 + Supabase Edge Function 프록시 생성 | 백엔드 | ⬜ |
-| 24 | Edge Function: 국토교통부 API 호출 → XML 파싱 → Property 타입 정규화 | 백엔드 | ⬜ |
-| 25 | `useProperties` 훅 → 목데이터에서 Edge Function 검색으로 교체 | 통합 | ⬜ |
-| 26 | Mixpanel 초기화 + `trackEvent` 유틸 + 전체 이벤트 연결 | 분석 | ⬜ |
-| 27 | 에러 바운더리 + 로딩/에러 상태 UI 전체 점검 | 프론트 | ⬜ |
-| 28 | Lighthouse 점수 확인 (Performance 80+, Accessibility 90+) | QA | ⬜ |
+| 19 | Supabase 프로젝트 생성, `.env` 연결, 클라이언트 초기화 | 백엔드 | ✅ |
+| 20 | Supabase 테이블 생성 (`profiles`, `user_comparisons`) + RLS 설정 | 백엔드 | ✅ |
+| 21 | Supabase Anonymous Auth 연동 + 세션 유지 | 백엔드 | ✅ |
+| 22 | `useUserStore` → localStorage에서 Supabase `profiles`로 교체 | 통합 | ✅ |
+| 23 | 공공데이터포털 API 키 발급 + Supabase Edge Function 프록시 생성 | 백엔드 | ✅ |
+| 24 | Edge Function: 국토교통부 API 호출 → XML 파싱 → Property 타입 정규화 | 백엔드 | ✅ |
+| 25 | `useProperties` 훅 → 목데이터에서 Supabase `properties` 테이블 검색으로 교체 (Edge Function은 동기화 전용, 검색은 클라이언트에서 직접 조회) | 통합 | ✅ |
+| 26 | Mixpanel 초기화 + `trackEvent` 유틸 + 전체 이벤트 연결 | 분석 | ✅ |
+| 27 | 에러 바운더리 + 로딩/에러 상태 UI 전체 점검 | 프론트 | ✅ |
+| 28 | Lighthouse 점수 확인 (Performance 80+, Accessibility 90+) | QA | ✅ |
 | 29 | Vercel 환경변수 프로덕션 설정 + 최종 배포 | 인프라 | ⬜ |
 
 ---
@@ -147,7 +148,7 @@ src/
 │
 ├── stores/
 │   ├── useUserStore.ts              # 유저 정보 + 우선순위
-│   └── useCompareStore.ts           # 비교함 상태 (최대 3개)
+│   └── useCompareStore.ts           # 비교함 상태 (최대 4개)
 │
 ├── hooks/
 │   ├── useDebounce.ts
@@ -291,7 +292,7 @@ API: 국토교통부 아파트 매매 실거래가 API (data.go.kr)
 | `onboarding_completed` | 온보딩 완료 (property: priorities 배열, 1~4개) |
 | `property_searched` | 검색 실행 |
 | `property_added_to_compare` | 담기 버튼 클릭 성공 |
-| `compare_limit_reached` | 3개 초과 시도 |
+| `compare_limit_reached` | 4개 초과 시도 |
 | `compare_cta_clicked` | "비교하기" CTA 클릭 |
 | `compare_list_viewed` | 비교 화면 진입 |
 | `eliminate_button_clicked` | 소거 버튼 탭 |
@@ -343,7 +344,7 @@ interface CompareStore {
 ### 홈/검색
 - [x] 1글자 입력 시 검색 안 됨 (2글자부터)
 - [x] 검색 결과 없을 때 빈 상태 UI 표시
-- [x] 3개 담기 후 4번째 시도 시 제한 메시지 표시
+- [x] 4개 담기 후 5번째 시도 시 제한 메시지 표시
 - [x] 이미 담긴 카드 버튼 "담김" 상태 표시
 
 ### 비교 화면

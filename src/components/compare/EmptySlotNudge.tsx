@@ -1,10 +1,13 @@
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { OPEN_SEARCH_NAV_STATE } from '@/lib/constants';
+import { trackEvent } from '@/lib/analytics';
+import { HOME_WITH_SEARCH_PATH } from '@/lib/constants';
 
 export function EmptySlotNudge() {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
     <EmptyState
@@ -14,7 +17,10 @@ export function EmptySlotNudge() {
       action={{
         label: '매물 검색하기',
         icon: Search,
-        onClick: () => navigate('/home', { state: OPEN_SEARCH_NAV_STATE }),
+        onClick: () => {
+          trackEvent('empty_slot_nudge_clicked');
+          router.push(HOME_WITH_SEARCH_PATH);
+        },
       }}
     />
   );

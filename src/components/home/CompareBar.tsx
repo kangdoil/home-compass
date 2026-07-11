@@ -1,11 +1,14 @@
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useCompareStore } from '@/stores/useCompareStore';
+import { trackEvent } from '@/lib/analytics';
 import { MAX_COMPARE_COUNT } from '@/lib/constants';
 import { ArrowRight } from 'lucide-react';
 
 export function CompareBar() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const items = useCompareStore((s) => s.items);
   const count = items.length;
 
@@ -20,7 +23,10 @@ export function CompareBar() {
         </span>
         <Button
           size="sm"
-          onClick={() => navigate('/compare')}
+          onClick={() => {
+            trackEvent('compare_cta_clicked', { compareCount: count });
+            router.push('/compare');
+          }}
           disabled={count < 2}
           className="gap-1.5 h-9 px-4"
         >

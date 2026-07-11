@@ -1,20 +1,37 @@
+'use client';
+
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { PrioritySelectionBoard } from './PrioritySelectionBoard';
 import { useUserStore } from '@/stores/useUserStore';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { trackEvent } from '@/lib/analytics';
 import { MAX_PRIORITY_COUNT } from '@/lib/constants';
 import type { PriorityKey } from '@/types/user';
 
 export function OnboardingForm() {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const userId = useAuthStore((s) => s.userId);
   const setPriority = useUserStore((s) => s.setPriority);
   const [selected, setSelected] = useState<PriorityKey[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = () => {
-    if (selected.length === 0) return;
-    setPriority({ priorities: selected });
-    navigate('/home');
+  const handleSubmit = async () => {
+    if (selected.length === 0 || !userId) return;
+
+    setSubmitting(true);
+    try {
+      await setPriority(userId, { priorities: selected });
+      trackEvent('onboarding_completed', { priorities: selected });
+      router.push('/home');
+    } catch (error) {
+      console.error('우선순위 저장 실패:', error);
+      toast.error('저장에 실패했어요. 다시 시도해주세요');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -25,7 +42,7 @@ export function OnboardingForm() {
       <div className="border-t border-border bg-card px-6 py-4">
         <Button
           className="h-12 w-full rounded-full text-base font-semibold"
-          disabled={selected.length === 0}
+          disabled={selected.length === 0 || !userId || submitting}
           onClick={handleSubmit}
         >
           완료{selected.length > 0 && ` (${selected.length}/${MAX_PRIORITY_COUNT})`}

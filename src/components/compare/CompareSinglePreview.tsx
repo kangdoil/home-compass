@@ -1,9 +1,11 @@
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { EliminateAlert } from './EliminateAlert';
 import { ConditionBadge } from '@/components/shared/ConditionBadge';
 import { formatPrice } from '@/lib/property';
-import { OPEN_SEARCH_NAV_STATE } from '@/lib/constants';
+import { HOME_WITH_SEARCH_PATH } from '@/lib/constants';
 import type { Property } from '@/types/property';
 
 interface CompareSinglePreviewProps {
@@ -12,7 +14,7 @@ interface CompareSinglePreviewProps {
 }
 
 export function CompareSinglePreview({ item, onEliminate }: CompareSinglePreviewProps) {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
     <div className="flex flex-col gap-4">
@@ -44,7 +46,7 @@ export function CompareSinglePreview({ item, onEliminate }: CompareSinglePreview
         {/* 빈 슬롯 — 추가 유도 */}
         <button
           type="button"
-          onClick={() => navigate('/home', { state: OPEN_SEARCH_NAV_STATE })}
+          onClick={() => router.push(HOME_WITH_SEARCH_PATH)}
           className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-4 text-center transition-colors hover:border-primary-300 hover:bg-primary-50"
         >
           <div className="rounded-full bg-primary-50 p-2.5">

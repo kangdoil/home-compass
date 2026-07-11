@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { SearchInput } from '@/components/home/SearchInput';
 import { PropertyCard } from '@/components/home/PropertyCard';
@@ -10,29 +12,51 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useProperties } from '@/hooks/useProperties';
 import { useCompareStore } from '@/stores/useCompareStore';
+import { trackEvent } from '@/lib/analytics';
 import { MAX_COMPARE_COUNT } from '@/lib/constants';
 import type { Property } from '@/types/property';
 
 export function HomePage() {
-  const location = useLocation();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [isSearchActive, setIsSearchActive] = useState(
-    Boolean((location.state as { autoOpenSearch?: boolean } | null)?.autoOpenSearch)
+    searchParams.get('openSearch') === '1'
   );
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query, 300);
-  const { results } = useProperties(debouncedQuery);
+  const { results, isLoading, isError } = useProperties(debouncedQuery);
 
   const { addItem, isAdded, items } = useCompareStore();
   const compareCount = items.length;
 
+  // 쿼리 파라미터는 한 번만 소비하고 URL에서 제거 (뒤로가기/재방문 시 재트리거 방지)
+  useEffect(() => {
+    if (searchParams.get('openSearch') === '1') {
+      router.replace('/home');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const trimmed = debouncedQuery.trim();
+    if (trimmed.length >= 2) {
+      trackEvent('property_searched', { query: trimmed });
+    }
+  }, [debouncedQuery]);
+
   const handleAdd = (property: Property) => {
     if (compareCount >= MAX_COMPARE_COUNT) {
+      trackEvent('compare_limit_reached');
       toast.error('비교함이 가득 찼어요', {
         description: '매물을 소거한 후 다시 담아주세요.',
       });
       return;
     }
     addItem(property);
+    trackEvent('property_added_to_compare', {
+      propertyId: property.id,
+      propertyName: property.name,
+    });
     toast.success(`${property.name} 담김`, {
       description: `비교함 ${compareCount + 1}/${MAX_COMPARE_COUNT}`,
     });
@@ -64,6 +88,10 @@ export function HomePage() {
       <main className="flex-1 px-4 pb-[calc(45px+12px)] pt-4">
         {debouncedQuery.trim().length < 2 ? (
           <EmptyState description="아파트 이름이나 지역을 2글자 이상 입력하세요" />
+        ) : isLoading ? (
+          <EmptyState description="검색 중..." />
+        ) : isError ? (
+          <EmptyState title="검색에 실패했어요" description="잠시 후 다시 시도해주세요" />
         ) : results.length === 0 ? (
           <EmptyState title="검색 결과가 없어요" description="다른 키워드로 검색해보세요" />
         ) : (

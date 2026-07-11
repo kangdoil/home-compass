@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { trackEvent } from '@/lib/analytics';
 
 interface EliminateAlertProps {
   propertyName: string;
@@ -26,6 +27,7 @@ export function EliminateAlert({ propertyName, onConfirm, triggerClassName }: El
           'inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-destructive',
           triggerClassName
         )}
+        onClick={() => trackEvent('eliminate_button_clicked', { propertyName })}
       >
         <X className="h-3.5 w-3.5" />
       </AlertDialogTrigger>
@@ -38,8 +40,17 @@ export function EliminateAlert({ propertyName, onConfirm, triggerClassName }: El
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>취소</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>소거</AlertDialogAction>
+          <AlertDialogCancel onClick={() => trackEvent('eliminate_cancelled', { propertyName })}>
+            취소
+          </AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => {
+              trackEvent('property_eliminated', { propertyName });
+              onConfirm();
+            }}
+          >
+            소거
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -1,4 +1,6 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+'use client';
+
+import { usePathname, useRouter } from 'next/navigation';
 import { Home, GitCompare, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCompareStore } from '@/stores/useCompareStore';
@@ -14,8 +16,8 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const pathname = usePathname();
+  const router = useRouter();
   const compareCount = useCompareStore((s) => s.items.length);
 
   return (
@@ -29,12 +31,12 @@ export function Layout({ children }: LayoutProps) {
       <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]">
         <div className="flex h-[57px] items-stretch">
           {NAV_ITEMS.map(({ path, label, Icon }) => {
-            const isActive = location.pathname === path;
+            const isActive = pathname === path;
             return (
               <button
                 key={path}
                 type="button"
-                onClick={() => navigate(path)}
+                onClick={() => router.push(path)}
                 className={cn(
                   'relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors',
                   isActive
