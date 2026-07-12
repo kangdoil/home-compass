@@ -33,7 +33,9 @@ export function useProperties(query: string): {
       try {
         const { data, error } = await supabase
           .from('properties')
-          .select('id,name,address,district,city,price_manwon,size_sqm,floor,condition,image_url')
+          .select(
+            'id,name,address,district,city,price_manwon,size_sqm,floor,condition,image_url,lat,lng'
+          )
           .or(
             `name.ilike.%${search}%,address.ilike.%${search}%,district.ilike.%${search}%,city.ilike.%${search}%`
           )

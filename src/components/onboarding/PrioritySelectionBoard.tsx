@@ -19,14 +19,22 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { PRIORITY_CATEGORIES, PRIORITY_LABELS, MAX_PRIORITY_COUNT } from '@/lib/constants';
 import { cn } from '@/lib/utils';
-import type { PriorityKey } from '@/types/user';
+import { CommutePlaceInput } from './CommutePlaceInput';
+import type { CommutePlace, PriorityKey } from '@/types/user';
 
 interface PrioritySelectionBoardProps {
   selected: PriorityKey[];
   onChange: (next: PriorityKey[]) => void;
+  commutePlace: CommutePlace | null | undefined;
+  onCommutePlaceChange: (place: CommutePlace | null) => void;
 }
 
-export function PrioritySelectionBoard({ selected, onChange }: PrioritySelectionBoardProps) {
+export function PrioritySelectionBoard({
+  selected,
+  onChange,
+  commutePlace,
+  onCommutePlaceChange,
+}: PrioritySelectionBoardProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
   );
@@ -99,19 +107,29 @@ export function PrioritySelectionBoard({ selected, onChange }: PrioritySelection
               {category.items.map((item) => {
                 const isSelected = selected.includes(item.value);
                 return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    onClick={() => handleToggle(item.value)}
-                    className={cn(
-                      'rounded-full border px-4 py-2 text-sm font-medium transition-colors',
-                      isSelected
-                        ? 'border-primary-900 bg-primary-900 text-white'
-                        : 'border-border bg-card text-foreground hover:border-primary-300'
+                  <div key={item.value} className="contents">
+                    <button
+                      type="button"
+                      onClick={() => handleToggle(item.value)}
+                      className={cn(
+                        'rounded-full border px-4 py-2 text-sm font-medium transition-colors',
+                        isSelected
+                          ? 'border-primary-900 bg-primary-900 text-white'
+                          : 'border-border bg-card text-foreground hover:border-primary-300'
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                    {/* 출퇴근 거리 칩 선택 시에만 바로 아래에 회사 위치 입력 노출 */}
+                    {item.value === 'commute' && isSelected && (
+                      <div className="w-full">
+                        <CommutePlaceInput
+                          value={commutePlace}
+                          onChange={onCommutePlaceChange}
+                        />
+                      </div>
                     )}
-                  >
-                    {item.label}
-                  </button>
+                  </div>
                 );
               })}
             </div>

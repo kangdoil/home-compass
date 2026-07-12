@@ -22,14 +22,27 @@ export const useUserStore = create<UserStore>((set, get) => ({
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('priorities')
+        .select('priorities, commute_place_name, commute_address, commute_lat, commute_lng')
         .eq('id', userId)
         .maybeSingle();
 
       if (error) throw error;
 
       set({
-        priority: data ? { priorities: data.priorities as PriorityKey[] } : null,
+        priority: data
+          ? {
+              priorities: data.priorities as PriorityKey[],
+              commutePlace:
+                data.commute_place_name && data.commute_lat != null && data.commute_lng != null
+                  ? {
+                      name: data.commute_place_name,
+                      address: data.commute_address ?? '',
+                      lat: data.commute_lat,
+                      lng: data.commute_lng,
+                    }
+                  : null,
+            }
+          : null,
         loaded: true,
         error: null,
       });
@@ -40,9 +53,15 @@ export const useUserStore = create<UserStore>((set, get) => ({
   },
 
   setPriority: async (userId, p) => {
-    const { error } = await supabase
-      .from('profiles')
-      .upsert({ id: userId, priorities: p.priorities, updated_at: new Date().toISOString() });
+    const { error } = await supabase.from('profiles').upsert({
+      id: userId,
+      priorities: p.priorities,
+      commute_place_name: p.commutePlace?.name ?? null,
+      commute_address: p.commutePlace?.address ?? null,
+      commute_lat: p.commutePlace?.lat ?? null,
+      commute_lng: p.commutePlace?.lng ?? null,
+      updated_at: new Date().toISOString(),
+    });
 
     if (error) throw error;
 

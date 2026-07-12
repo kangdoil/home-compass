@@ -1,8 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { PropertyThumbTile } from './PropertyThumbTile';
 import { AddSlotTile } from './AddSlotTile';
 import { useUserStore } from '@/stores/useUserStore';
+import { useCommuteDistances, type CommuteResult } from '@/hooks/useCommuteDistances';
 import { PRIORITY_LABELS, MAX_COMPARE_COUNT } from '@/lib/constants';
 import { formatPrice } from '@/lib/property';
 import type { Property } from '@/types/property';
@@ -14,6 +16,12 @@ const LABEL_WIDTH = 80;
 const ITEM_WIDTH = 104;
 /* 썸네일 행(이미지+이름) 높이 + 아래 gap-4(16px) — 라벨 열의 spacer를 이 높이에 맞춤 */
 const THUMBNAIL_ROW_SPACER = 142;
+
+function getCommuteCellValue(result: CommuteResult | null | undefined): string {
+  if (result === undefined) return '계산 중…';
+  if (result === null) return '준비중';
+  return `${result.distanceKm}km · ${result.durationMin}분`;
+}
 
 /* 온보딩 우선순위 조건 중 실제 매물 데이터로 값을 보여줄 수 있는 항목만 계산, 나머지는 준비중 표시 */
 function getCellValue(property: Property, key: PriorityKey): string {
@@ -34,6 +42,7 @@ interface CompareTableProps {
 
 export function CompareTable({ items, onEliminate }: CompareTableProps) {
   const priority = useUserStore((s) => s.priority);
+  const commuteResults = useCommuteDistances(items, priority?.commutePlace);
 
   const rowOrder: PriorityKey[] =
     priority && priority.priorities.length > 0 ? priority.priorities : ['price', 'size'];
@@ -78,25 +87,40 @@ export function CompareTable({ items, onEliminate }: CompareTableProps) {
 
           {/* 조건 행들 — 박스 없이 구분선으로만 분리 */}
           <div>
-            {rowOrder.map((key, idx) => (
-              <div
-                key={key}
-                className="flex gap-2 border-b border-border py-4 last:border-b-0"
-              >
-                {items.map((item) => (
-                  <div
-                    key={item.id}
-                    style={{ width: ITEM_WIDTH }}
-                    className={cn(
-                      'shrink-0 text-center text-sm',
-                      idx === 0 ? 'font-bold text-foreground' : 'font-medium text-primary-600'
-                    )}
-                  >
-                    {getCellValue(item, key)}
-                  </div>
-                ))}
-              </div>
-            ))}
+            {rowOrder.map((key, idx) => {
+              const needsCommuteSetup = key === 'commute' && !priority?.commutePlace;
+
+              return (
+                <div
+                  key={key}
+                  className="flex gap-2 border-b border-border py-4 last:border-b-0"
+                >
+                  {needsCommuteSetup ? (
+                    <Link
+                      href="/mypage"
+                      className="text-sm font-medium text-primary-600 underline underline-offset-2"
+                    >
+                      회사 위치 등록하기 →
+                    </Link>
+                  ) : (
+                    items.map((item) => (
+                      <div
+                        key={item.id}
+                        style={{ width: ITEM_WIDTH }}
+                        className={cn(
+                          'shrink-0 text-center text-sm',
+                          idx === 0 ? 'font-bold text-foreground' : 'font-medium text-primary-600'
+                        )}
+                      >
+                        {key === 'commute'
+                          ? getCommuteCellValue(commuteResults[item.id])
+                          : getCellValue(item, key)}
+                      </div>
+                    ))
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

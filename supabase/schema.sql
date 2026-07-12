@@ -14,9 +14,20 @@ create table if not exists profiles (
       'price','age','size','parking'
     ]::text[]
   ),
+  -- 출퇴근 거리 계산 기준점(회사 등) — 'commute' 우선순위 선택 시에만 채워짐
+  commute_place_name  text,
+  commute_address     text,
+  commute_lat         double precision,
+  commute_lng         double precision,
   created_at  timestamptz default now(),
   updated_at  timestamptz default now()
 );
+
+-- 기존에 테이블이 이미 있는 환경(위 create table이 스킵됨)을 위한 컬럼 추가
+alter table profiles add column if not exists commute_place_name text;
+alter table profiles add column if not exists commute_address text;
+alter table profiles add column if not exists commute_lat double precision;
+alter table profiles add column if not exists commute_lng double precision;
 
 alter table profiles enable row level security;
 create policy "owner access" on profiles
@@ -39,8 +50,16 @@ create table if not exists properties (
   image_url     text,
   source        text default 'sample',        -- 'sample' | 'molit'
   raw_data      jsonb,                        -- 원본 API 응답 보존
+  -- 출퇴근 거리 계산용 좌표. molit-sync는 채우지 않고 null로 저장 →
+  -- properties-geocode-backfill Edge Function이 별도로 채움 (supabase/functions 참고)
+  lat           double precision,
+  lng           double precision,
   created_at    timestamptz default now()
 );
+
+-- 기존에 테이블이 이미 있는 환경(위 create table이 스킵됨)을 위한 컬럼 추가
+alter table properties add column if not exists lat double precision;
+alter table properties add column if not exists lng double precision;
 
 create index if not exists properties_search_idx
   on properties using gin(to_tsvector('simple', name || ' ' || address));

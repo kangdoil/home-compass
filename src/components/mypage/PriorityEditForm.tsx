@@ -7,16 +7,22 @@ import { PrioritySelectionBoard } from '@/components/onboarding/PrioritySelectio
 import { useUserStore } from '@/stores/useUserStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { trackEvent } from '@/lib/analytics';
-import type { PriorityKey } from '@/types/user';
+import type { CommutePlace, PriorityKey } from '@/types/user';
 
 export function PriorityEditForm() {
   const userId = useAuthStore((s) => s.userId);
   const { priority, setPriority } = useUserStore();
   const [selected, setSelected] = useState<PriorityKey[]>(priority?.priorities ?? []);
+  const [commutePlace, setCommutePlace] = useState<CommutePlace | null>(
+    priority?.commutePlace ?? null
+  );
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (priority) setSelected(priority.priorities);
+    if (priority) {
+      setSelected(priority.priorities);
+      setCommutePlace(priority.commutePlace ?? null);
+    }
   }, [priority]);
 
   const handleSave = async () => {
@@ -24,7 +30,7 @@ export function PriorityEditForm() {
 
     setSaving(true);
     try {
-      await setPriority(userId, { priorities: selected });
+      await setPriority(userId, { priorities: selected, commutePlace });
       trackEvent('priority_updated', { priorities: selected });
       toast.success('조건 우선순위가 저장됐어요');
     } catch (error) {
@@ -37,7 +43,12 @@ export function PriorityEditForm() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PrioritySelectionBoard selected={selected} onChange={setSelected} />
+      <PrioritySelectionBoard
+        selected={selected}
+        onChange={setSelected}
+        commutePlace={commutePlace}
+        onCommutePlaceChange={setCommutePlace}
+      />
       <Button
         className="h-12 w-full rounded-full text-base font-semibold"
         disabled={selected.length === 0 || !userId || saving}
