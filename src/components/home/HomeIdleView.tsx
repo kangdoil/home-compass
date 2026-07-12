@@ -26,15 +26,15 @@ export function HomeIdleView({ onOpenSearch, compareCount }: HomeIdleViewProps) 
         </button>
       </div>
 
-      {/* 스크롤 영역 — 검색창 아래 콘텐츠만 스크롤 */}
-      <div className="flex-1 overflow-y-auto px-4 pt-4 pb-8">
-        <div className="flex w-full flex-col items-center gap-[clamp(12px,3svh,28px)]">
+      {/* 스크롤 영역 — 검색창 아래 콘텐츠만 스크롤, 콘텐츠가 다 들어가면 세로 중앙 정렬 */}
+      <div className="flex-1 overflow-y-auto px-4 py-4">
+        <div className="flex min-h-full w-full flex-col items-center justify-center gap-[clamp(12px,3svh,28px)]">
           <div className="flex flex-col items-center gap-[clamp(6px,1.5svh,12px)] text-center font-brand font-bold leading-none text-neutral-800">
             <p className="text-[36px] tracking-tight">Compass</p>
             <p className="text-[16px] tracking-tight">for My Home</p>
           </div>
 
-          <div className="flex w-full flex-col items-center gap-3">
+          <div className="flex w-full flex-col items-center gap-5">
             <CompassIllustration filledCount={compareCount} />
 
             {compareCount === 0 ? (
