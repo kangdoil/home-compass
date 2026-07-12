@@ -94,8 +94,8 @@
 | # | 항목 | 발급처 | 상태 | 비고 |
 |---|------|--------|:---:|------|
 | 4-0a | 지도 API 벤더 선택 (카카오 vs 네이버) | — (의사결정) | ✅ | 카카오로 확정 |
-| 4-0b | 카카오 로컬 API 키 발급 (REST API 키) | 카카오디벨로퍼스(developers.kakao.com) | ⬜ | `KAKAO_REST_API_KEY` Edge Function 시크릿으로 등록. 장소검색·지오코딩용 |
-| 4-0b2 | 카카오모빌리티 길찾기 API 키 발급 | 카카오모빌리티 개발자센터(developers.kakaomobility.com) | ⬜ | `KAKAO_MOBILITY_API_KEY` Edge Function 시크릿으로 등록. 별도 가입·승인 필요할 수 있음 |
+| 4-0b | 카카오 로컬 API 키 발급 (REST API 키) | 카카오디벨로퍼스(developers.kakao.com) | ✅ | `KAKAO_REST_API_KEY` 등록·동작 확인. 앱에서 "카카오맵" 상품 활성화 필요했음(OPEN_MAP_AND_LOCAL) |
+| 4-0b2 | 카카오모빌리티 길찾기 API 키 발급 | 카카오모빌리티 개발자센터(developers.kakaomobility.com) | ✅ | `KAKAO_MOBILITY_API_KEY` 등록·동작 확인 |
 | 4-0c | 대중교통 API 조사 + 키 발급 | 미정 — 전국 단일 API가 마땅치 않아 후보 조사 선행 필요 | ⬜ | 지역별로 API가 분산돼 있을 가능성 있음 |
 | 4-0d | 상권정보 API 인증키 | data.go.kr (소상공인시장진흥공단 상권정보) | ⬜ | |
 | 4-0e | 공원 위치 공공데이터 인증키 | data.go.kr | ⬜ | |
@@ -111,13 +111,14 @@
 | # | 작업 | 레이어 | 상태 |
 |---|------|--------|:---:|
 | 30 | 대중교통 API 연동 (교통 접근성) | 백엔드 | ⬜ |
-| 31 | 카카오 로컬 API 연동 — 장소검색(`kakao-places`)·매물 좌표 백필(`properties-geocode-backfill`) Edge Function | 백엔드 | 🟡 코드 작성 완료, `KAKAO_REST_API_KEY` 발급 대기 |
-| 32 | 카카오모빌리티 길찾기 API 연동(`kakao-directions`) — 출퇴근 거리, `CompareTable`에 연결 완료 | 백엔드 | 🟡 코드 작성 완료, `KAKAO_MOBILITY_API_KEY` 발급 대기 |
+| 31 | 카카오 로컬 API 연동 — 장소검색(`kakao-places`)·매물 지오코딩(`properties-geocode-backfill`) Edge Function | 백엔드 | ✅ |
+| 31b | 기존 매물 좌표 전체 백필 | 백엔드 | 🟡 강남구 200건 완료, 16,199건 남음(`properties-geocode-backfill` 반복 호출 필요) |
+| 32 | 카카오모빌리티 길찾기 API 연동(`kakao-directions`) — 출퇴근 거리, `CompareTable`에 연결 완료 | 백엔드 | ✅ |
 | 33 | 상권정보 API 연동 (생활 인프라) | 백엔드 | ⬜ |
 | 34 | 공원 위치 공공데이터 연동 (주변 자연환경) | 백엔드 | ⬜ |
 | 35 | 학교알리미 API 연동 (학군) | 백엔드 | ⬜ |
 | 36 | 건축물대장 API 연동 (주차) | 백엔드 | ⬜ |
-| 37 | `CompareTable`의 "준비중" placeholder를 실제 API 값으로 교체 | 통합 | ⬜ |
+| 37 | `CompareTable`의 "준비중" placeholder를 실제 API 값으로 교체 | 통합 | 🟡 출퇴근 거리만 완료(1/6), 나머지 5개는 API 미연동 |
 
 ---
 
